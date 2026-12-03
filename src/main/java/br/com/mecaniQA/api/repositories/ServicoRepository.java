@@ -5,28 +5,27 @@ import br.com.mecaniQA.api.models.Servico;
 import br.com.mecaniQA.api.mappers.ServicoMapper;
 
 import java.sql.*;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-public class ServicoRepository implements Repository<Servico, Long>{
+public class ServicoRepository implements Repository<Servico, Long> {
 
     @Override
-    public Servico save(Servico servico){
+    public Servico save(Servico servico) {
         String sql = "INSERT INTO servicos (nome_servico, tempo_estimado, custo_tabelado, data_cadastro) VALUES (?, ?, ?, NOW())";
-        try (Connection conn = DatabaseConnection.getConnection()){
-            PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 
             stmt.setString(1, servico.getNomeServico());
             stmt.setInt(2, servico.getTempoEstimado());
             stmt.setDouble(3, servico.getCustoTabelado());
 
             int affectedRows = stmt.executeUpdate();
-            if (affectedRows > 0){
-                try (ResultSet generatedKeys = stmt.getGeneratedKeys()){
+            if (affectedRows > 0) {
+                try (ResultSet generatedKeys = stmt.getGeneratedKeys()) {
                     if (generatedKeys.next()) {
-
+                        servico.setId(generatedKeys.getLong(1));
                     }
                 }
             }
@@ -37,7 +36,7 @@ public class ServicoRepository implements Repository<Servico, Long>{
     }
 
     @Override
-    public Servico update(Servico servico){
+    public Servico update(Servico servico) {
         String sql = "UPDATE servicos SET nome_servico = ?, tempo_estimado = ?, custo_tabelado = ?, data_ultima_atualizacao = NOW() WHERE id = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {

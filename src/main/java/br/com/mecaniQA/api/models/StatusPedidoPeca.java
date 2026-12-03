@@ -1,9 +1,9 @@
-package br.com.mecaniQA.api.models;
+    package br.com.mecaniQA.api.models;
 
-public enum StatusPedidoPeca {
+    public enum StatusPedidoPeca {
 
-    ORCANDO,
-    PENDENTE_DE_PAGAMENTO,
-    PAGO_FATURADO,
-    ENTREGUE
-}
+        ORCANDO,
+        PENDENTE_DE_PAGAMENTO,
+        PAGO_FATURADO,
+        ENTREGUE
+    }

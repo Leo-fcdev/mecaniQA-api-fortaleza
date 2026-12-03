@@ -2,20 +2,20 @@ CREATE DATABASE IF NOT EXISTS mecaniqa_db;
 USE mecaniqa_db;
 
 --Tabela de Peças
-CREATE TABLE IF NOT EXISTS peca(
+CREATE TABLE IF NOT EXISTS pecas (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     nome VARCHAR(100) NOT NULL,
     codigo_de_barras VARCHAR(50) NOT NULL,
     fornecedor VARCHAR(100) NOT NULL,
     qtd_estoque INT NOT NULL DEFAULT 0,
-    preco_custo DECIMAL (10,2) NOT NULL,
-    preco_venda DECIMAL (10,2) NOT NULL,
+    preco_custo DECIMAL(10,2) NOT NULL,
+    preco_venda DECIMAL(10,2) NOT NULL,
     categoria_peca VARCHAR(50) NOT NULL,
     cor VARCHAR(50),
     tamanho VARCHAR(50),
     data_cadastro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     data_ultima_atualizacao DATETIME
-    );
+);
 
 --Tabela de Serviços
 CREATE TABLE IF NOT EXISTS servico (
