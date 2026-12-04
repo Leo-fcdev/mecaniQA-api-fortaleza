@@ -8,24 +8,33 @@ import br.com.mecaniQA.api.models.Peca;
 import br.com.mecaniQA.api.repositories.PedidoPecasRepository;
 import br.com.mecaniQA.api.repositories.PecaRepository;
 import br.com.mecaniQA.api.mappers.PedidoPecasMapper;
+import br.com.mecaniQA.api.exceptions.RecursoNaoEncontradoException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Service
 public class PedidoPecasService {
 
     private final PedidoPecasRepository pedidoPecasRepository;
     private final PecaRepository pecaRepository;
+    private final PedidoPecasMapper pedidoPecasMapper;
 
-    public PedidoPecasService() {
-        this.pedidoPecasRepository = new PedidoPecasRepository();
-        this.pecaRepository = new PecaRepository();
+    public PedidoPecasService(PedidoPecasRepository pedidoPecasRepository,
+                              PecaRepository pecaRepository,
+                              PedidoPecasMapper pedidoPecasMapper) {
+        this.pedidoPecasRepository = pedidoPecasRepository;
+        this.pecaRepository = pecaRepository;
+        this.pedidoPecasMapper = pedidoPecasMapper;
     }
 
+    @Transactional
     public PedidoPecasDTO salvar(PedidoPecasDTO dto) {
-        PedidoPecas pedido = PedidoPecasMapper.toEntity(dto);
+        PedidoPecas pedido = pedidoPecasMapper.toEntity(dto);
 
         // Constrói os itens reais buscando as peças no banco de dados
         pedido.setItens(buscarItensReais(dto.getItens(), pedido));
@@ -35,12 +44,14 @@ public class PedidoPecasService {
         return converterParaDTOComListas(pedidoSalvo);
     }
 
+    @Transactional(readOnly = true)
     public List<PedidoPecasDTO> listarTodos() {
         return pedidoPecasRepository.findAll().stream()
                 .map(this::converterParaDTOComListas)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public PedidoPecasDTO buscarPorId(Long id) {
         Optional<PedidoPecas> pedidoOpt = pedidoPecasRepository.findById(id);
 
@@ -48,31 +59,32 @@ public class PedidoPecasService {
             return converterParaDTOComListas(pedidoOpt.get());
         }
 
-        throw new IllegalArgumentException("Pedido de Peças não encontrado com o ID: " + id);
+        throw new RecursoNaoEncontradoException("Pedido de Peças não encontrado com o ID: " + id);
     }
 
+    @Transactional
     public PedidoPecasDTO atualizar(Long id, PedidoPecasDTO dto) {
         if (!pedidoPecasRepository.existsById(id)) {
-            throw new IllegalArgumentException("Pedido de Peças não encontrado para atualização.");
+            throw new RecursoNaoEncontradoException("Pedido de Peças não encontrado para atualização.");
         }
 
-        PedidoPecas pedido = PedidoPecasMapper.toEntity(dto);
+        PedidoPecas pedido = pedidoPecasMapper.toEntity(dto);
         pedido.setId(id);
 
         // Revalida e busca as peças reais novamente para a atualização
         pedido.setItens(buscarItensReais(dto.getItens(), pedido));
 
-        PedidoPecas pedidoAtualizado = pedidoPecasRepository.update(pedido);
+        PedidoPecas pedidoAtualizado = pedidoPecasRepository.save(pedido);
 
         return converterParaDTOComListas(pedidoAtualizado);
     }
 
-    public boolean deletar(Long id) {
-        if (pedidoPecasRepository.existsById(id)) {
-            pedidoPecasRepository.deleteById(id);
-            return true;
+    @Transactional
+    public void deletar(Long id) {
+        if (!pedidoPecasRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException("Pedido de Peças não encontrado para exclusão.");
         }
-        return false;
+        pedidoPecasRepository.deleteById(id);
     }
 
     // --- Métodos Privados Auxiliares ---
@@ -83,7 +95,7 @@ public class PedidoPecasService {
             for (ItemPedidoPecaDTO itemDto : itensDto) {
                 // Busca a peça real no banco para evitar os "objetos fantasmas"
                 Peca peca = pecaRepository.findById(itemDto.getIdPeca())
-                        .orElseThrow(() -> new IllegalArgumentException("Peça não encontrada com o ID: " + itemDto.getIdPeca()));
+                        .orElseThrow(() -> new RecursoNaoEncontradoException("Peça não encontrada com o ID: " + itemDto.getIdPeca()));
 
                 ItemPedidoPeca item = new ItemPedidoPeca();
                 item.setPeca(peca);
@@ -98,7 +110,7 @@ public class PedidoPecasService {
 
     // Garante que o DTO de saída contenha a lista de Itens preenchida para o Front-end
     private PedidoPecasDTO converterParaDTOComListas(PedidoPecas pedido) {
-        PedidoPecasDTO dto = PedidoPecasMapper.toDTO(pedido);
+        PedidoPecasDTO dto = pedidoPecasMapper.toDTO(pedido);
 
         if (pedido.getItens() != null) {
             List<ItemPedidoPecaDTO> itensDto = pedido.getItens().stream().map(item -> {

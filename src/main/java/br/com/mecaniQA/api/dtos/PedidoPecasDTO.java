@@ -10,6 +10,7 @@ import java.util.Objects;
 public class PedidoPecasDTO {
 
     private Long id;
+    private String fornecedor;
     private LocalDateTime dataPedido;
     private LocalDateTime dataPrevisao;
     private StatusPedidoPeca status;
@@ -24,6 +25,9 @@ public class PedidoPecasDTO {
     // Getters e Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+
+    public String getFornecedor() { return fornecedor; }
+    public void setFornecedor(String fornecedor) { this.fornecedor = fornecedor; }
 
     public LocalDateTime getDataPedido() { return dataPedido; }
     public void setDataPedido(LocalDateTime dataPedido) { this.dataPedido = dataPedido; }

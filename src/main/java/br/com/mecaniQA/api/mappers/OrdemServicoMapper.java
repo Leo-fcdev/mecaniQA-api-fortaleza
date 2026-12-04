@@ -2,47 +2,13 @@ package br.com.mecaniQA.api.mappers;
 
 import br.com.mecaniQA.api.dtos.OrdemServicoDTO;
 import br.com.mecaniQA.api.models.OrdemServico;
-import br.com.mecaniQA.api.models.Peca;
-import br.com.mecaniQA.api.models.Servico;
-import br.com.mecaniQA.api.models.StatusOS;
+import org.springframework.stereotype.Component;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-import java.util.List;
-import java.util.stream.Collectors;
-
+@Component
 public class OrdemServicoMapper {
 
-    private OrdemServicoMapper(){
-    }
-
-    public static OrdemServico fromResultSet(ResultSet rs) throws SQLException {
-        OrdemServico.OrdemServicoBuilder builder = OrdemServico.builder()
-                .id(rs.getLong("id"))
-                .idCliente(rs.getLong("id_cliente"))
-                .valorTotal(rs.getDouble("valor_total"))
-                .desconto(rs.getDouble("desconto"));
-
-        String status = rs.getString("status");
-        if (status != null) {
-            builder.status(StatusOS.valueOf(status));
-        }
-
-        Timestamp dataAbertura = rs.getTimestamp("data_abertura");
-        if (dataAbertura != null) {
-            builder.dataAbertura(dataAbertura.toLocalDateTime());
-        }
-
-        Timestamp dataFechamento = rs.getTimestamp("data_fechamento");
-        if (dataFechamento != null) {
-            builder.dataFechamento(dataFechamento.toLocalDateTime());
-        }
-
-        return builder.build();
-    }
     //De-Para: DTO pra Entidade
-    public static OrdemServico toEntity(OrdemServicoDTO dto) {
+    public OrdemServico toEntity(OrdemServicoDTO dto) {
         if (dto == null) return null;
 
         return OrdemServico.builder()
@@ -56,7 +22,7 @@ public class OrdemServicoMapper {
     }
 
     //De-para: Entidade para DTO (Caminho Inverso)
-    public static OrdemServicoDTO toDTO (OrdemServico entidade){
+    public OrdemServicoDTO toDTO (OrdemServico entidade){
         if (entidade == null){
             return null;
         }

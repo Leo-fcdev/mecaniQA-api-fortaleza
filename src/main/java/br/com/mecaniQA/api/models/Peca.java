@@ -1,23 +1,61 @@
 package br.com.mecaniQA.api.models;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
 import java.time.LocalDateTime;
 
+@Entity
+@Table(name = "pecas")
 public class Peca {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "nome", nullable = false, length = 100)
     private String nome;
+    @Column(name = "codigo_de_barras", nullable = false, length = 50)
     private String codigoDeBarras;
+    @Column(name = "fornecedor", nullable = false, length = 100)
     private String fornecedor;
+    @Column(name = "qtd_estoque", nullable = false)
     private int qtdEstoque;
+    @Column(name = "preco_custo", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double precoCusto;
+    @Column(name = "preco_venda", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double precoVenda;
+    @Column(name = "data_cadastro", nullable = false)
     private LocalDateTime dataCadastro;
+    @Column(name = "data_ultima_atualizacao")
     private LocalDateTime dataUltimaAtualizacao;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "categoria_peca", nullable = false, length = 50)
     private CategoriaPeca categoriaPeca;
+    @Column(name = "cor", length = 50)
     private String cor;
+    @Column(name = "tamanho", length = 50)
     private String tamanho;
 
     public Peca() {
+    }
+
+    @PrePersist
+    protected void definirDataCadastro() {
+        if (dataCadastro == null) {
+            dataCadastro = LocalDateTime.now();
+        }
+    }
+
+    @PreUpdate
+    protected void definirDataUltimaAtualizacao() {
+        dataUltimaAtualizacao = LocalDateTime.now();
     }
 
     public void setNome(String nome) {

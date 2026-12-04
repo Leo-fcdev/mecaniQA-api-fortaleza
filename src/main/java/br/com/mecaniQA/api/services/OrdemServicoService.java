@@ -8,30 +8,41 @@ import br.com.mecaniQA.api.repositories.OrdemServicoRepository;
 import br.com.mecaniQA.api.repositories.PecaRepository;
 import br.com.mecaniQA.api.repositories.ServicoRepository;
 import br.com.mecaniQA.api.mappers.OrdemServicoMapper;
+import br.com.mecaniQA.api.exceptions.RecursoNaoEncontradoException;
+import br.com.mecaniQA.api.exceptions.RegraNegocioException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Service
 public class OrdemServicoService {
 
     private final OrdemServicoRepository ordemServicoRepository;
     private final PecaRepository pecaRepository;
     private final ServicoRepository servicoRepository;
+    private final OrdemServicoMapper ordemServicoMapper;
 
-    public OrdemServicoService() {
-        this.ordemServicoRepository = new OrdemServicoRepository();
-        this.pecaRepository = new PecaRepository();
-        this.servicoRepository = new ServicoRepository();
+    public OrdemServicoService(OrdemServicoRepository ordemServicoRepository,
+                               PecaRepository pecaRepository,
+                               ServicoRepository servicoRepository,
+                               OrdemServicoMapper ordemServicoMapper) {
+        this.ordemServicoRepository = ordemServicoRepository;
+        this.pecaRepository = pecaRepository;
+        this.servicoRepository = servicoRepository;
+        this.ordemServicoMapper = ordemServicoMapper;
     }
 
+    @Transactional
     public OrdemServicoDTO salvar(OrdemServicoDTO dto) {
         if (dto.getIdCliente() == null) {
-            throw new IllegalArgumentException("O ID do cliente é obrigatório para abrir uma Ordem de Serviço.");
+            throw new RegraNegocioException("O ID do cliente é obrigatório para abrir uma Ordem de Serviço.");
         }
 
-        OrdemServico os = OrdemServicoMapper.toEntity(dto);
+        OrdemServico os = ordemServicoMapper.toEntity(dto);
 
         // Busca as Peças reais no banco a partir dos IDs enviados
         os.setPecas(buscarPecasReais(dto.getPecas()));
@@ -44,12 +55,14 @@ public class OrdemServicoService {
         return converterParaDTOComListas(osSalva);
     }
 
+    @Transactional(readOnly = true)
     public List<OrdemServicoDTO> listarTodas() {
         return ordemServicoRepository.findAll().stream()
                 .map(this::converterParaDTOComListas)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public OrdemServicoDTO buscarPorId(Long id) {
         Optional<OrdemServico> osOpt = ordemServicoRepository.findById(id);
 
@@ -57,32 +70,33 @@ public class OrdemServicoService {
             return converterParaDTOComListas(osOpt.get());
         }
 
-        throw new IllegalArgumentException("Ordem de Serviço não encontrada com o ID: " + id);
+        throw new RecursoNaoEncontradoException("Ordem de Serviço não encontrada com o ID: " + id);
     }
 
+    @Transactional
     public OrdemServicoDTO atualizar(Long id, OrdemServicoDTO dto) {
         if (!ordemServicoRepository.existsById(id)) {
-            throw new IllegalArgumentException("Ordem de Serviço não encontrada para atualização.");
+            throw new RecursoNaoEncontradoException("Ordem de Serviço não encontrada para atualização.");
         }
 
-        OrdemServico os = OrdemServicoMapper.toEntity(dto);
+        OrdemServico os = ordemServicoMapper.toEntity(dto);
         os.setId(id);
 
         // Revalida e busca os itens reais novamente para a atualização
         os.setPecas(buscarPecasReais(dto.getPecas()));
         os.setServicos(buscarServicosReais(dto.getServicos()));
 
-        OrdemServico osAtualizada = ordemServicoRepository.update(os);
+        OrdemServico osAtualizada = ordemServicoRepository.save(os);
 
         return converterParaDTOComListas(osAtualizada);
     }
 
-    public boolean deletar(Long id) {
-        if (ordemServicoRepository.existsById(id)) {
-            ordemServicoRepository.deleteById(id);
-            return true;
+    @Transactional
+    public void deletar(Long id) {
+        if (!ordemServicoRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException("Ordem de Serviço não encontrada para exclusão.");
         }
-        return false;
+        ordemServicoRepository.deleteById(id);
     }
 
     // --- Métodos Privados Auxiliares ---
@@ -92,7 +106,7 @@ public class OrdemServicoService {
         if (idsPecas != null && !idsPecas.isEmpty()) {
             for (Long idPeca : idsPecas) {
                 Peca peca = pecaRepository.findById(idPeca)
-                        .orElseThrow(() -> new IllegalArgumentException("Peça não encontrada com o ID: " + idPeca));
+                        .orElseThrow(() -> new RecursoNaoEncontradoException("Peça não encontrada com o ID: " + idPeca));
                 pecasReais.add(peca);
             }
         }
@@ -104,7 +118,7 @@ public class OrdemServicoService {
         if (idsServicos != null && !idsServicos.isEmpty()) {
             for (Long idServico : idsServicos) {
                 Servico servico = servicoRepository.findById(idServico)
-                        .orElseThrow(() -> new IllegalArgumentException("Serviço não encontrado com o ID: " + idServico));
+                        .orElseThrow(() -> new RecursoNaoEncontradoException("Serviço não encontrado com o ID: " + idServico));
                 servicosReais.add(servico);
             }
         }
@@ -113,7 +127,7 @@ public class OrdemServicoService {
 
     // Garante que o DTO de saída contenha as listas de IDs preenchidas
     private OrdemServicoDTO converterParaDTOComListas(OrdemServico os) {
-        OrdemServicoDTO dto = OrdemServicoMapper.toDTO(os);
+        OrdemServicoDTO dto = ordemServicoMapper.toDTO(os);
 
         if (os.getPecas() != null) {
             dto.setPecas(os.getPecas().stream().map(Peca::getId).collect(Collectors.toList()));

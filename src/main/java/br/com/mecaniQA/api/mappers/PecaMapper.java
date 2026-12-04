@@ -1,49 +1,13 @@
 package br.com.mecaniQA.api.mappers;
 
 import br.com.mecaniQA.api.dtos.PecaDTO;
-import br.com.mecaniQA.api.models.CategoriaPeca;
 import br.com.mecaniQA.api.models.Peca;
+import org.springframework.stereotype.Component;
 
-import java.sql.ResultSet;
-import java.sql.SQLException;
-import java.sql.Timestamp;
-
+@Component
 public class PecaMapper {
 
-    private PecaMapper() {}
-
-    public static Peca fromResultSet(ResultSet rs) throws SQLException {
-        Peca peca = new Peca();
-        peca.setId(rs.getLong("id"));
-        peca.setNome(rs.getString("nome"));
-        peca.setCodigoDeBarras(rs.getString("codigo_de_barras"));
-        peca.setFornecedor(rs.getString("fornecedor"));
-        peca.setQtdEstoque(rs.getInt("qtd_estoque"));
-        peca.setPrecoCusto(rs.getDouble("preco_custo"));
-        peca.setPrecoVenda(rs.getDouble("preco_venda"));
-
-        peca.setCor(rs.getString("cor"));
-        peca.setTamanho(rs.getString("tamanho"));
-
-        String categoria = rs.getString("categoria_peca");
-        if (categoria != null) {
-            peca.setCategoriaPeca(CategoriaPeca.valueOf(categoria));
-        }
-
-        Timestamp dataCadastro = rs.getTimestamp("data_cadastro");
-        if (dataCadastro != null){
-            peca.setDataCadastro(dataCadastro.toLocalDateTime());
-        }
-
-        Timestamp dataAtualizacao =rs.getTimestamp("data_ultima_atualizacao");
-        if (dataAtualizacao != null) {
-            peca.setDataUltimaAtualizacao(dataAtualizacao.toLocalDateTime());
-        }
-
-        return peca;
-    };
-
-    public static Peca toEntity(PecaDTO dto) {
+    public Peca toEntity(PecaDTO dto) {
         if (dto == null) return null;
 
         Peca peca = new Peca();
@@ -62,7 +26,7 @@ public class PecaMapper {
         return peca;
     }
 
-    public static PecaDTO toDTO(Peca entidade) {
+    public PecaDTO toDTO(Peca entidade) {
         if (entidade == null) return null;
 
         PecaDTO dto = new PecaDTO();

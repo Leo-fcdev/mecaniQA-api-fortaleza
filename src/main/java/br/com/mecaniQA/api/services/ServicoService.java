@@ -4,67 +4,78 @@ import br.com.mecaniQA.api.dtos.ServicoDTO;
 import br.com.mecaniQA.api.models.Servico;
 import br.com.mecaniQA.api.repositories.ServicoRepository;
 import br.com.mecaniQA.api.mappers.ServicoMapper;
+import br.com.mecaniQA.api.exceptions.RecursoNaoEncontradoException;
+import br.com.mecaniQA.api.exceptions.RegraNegocioException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+@Service
 public class ServicoService {
 
     private final ServicoRepository servicoRepository;
+    private final ServicoMapper servicoMapper;
 
-    public ServicoService() {
-        this.servicoRepository = new ServicoRepository();
+    public ServicoService(ServicoRepository servicoRepository, ServicoMapper servicoMapper) {
+        this.servicoRepository = servicoRepository;
+        this.servicoMapper = servicoMapper;
     }
 
+    @Transactional
     public ServicoDTO salvar(ServicoDTO dto) {
         // Regras de negócio: Validações antes de tocar no banco
         if (dto.getNomeServico() == null || dto.getNomeServico().trim().isEmpty()) {
-            throw new IllegalArgumentException("O nome do serviço é obrigatório.");
+            throw new RegraNegocioException("O nome do serviço é obrigatório.");
         }
         if (dto.getCustoTabelado() < 0) {
-            throw new IllegalArgumentException("O custo do serviço não pode ser negativo.");
+            throw new RegraNegocioException("O custo do serviço não pode ser negativo.");
         }
 
-        Servico servico = ServicoMapper.toEntity(dto);
+        Servico servico = servicoMapper.toEntity(dto);
         Servico servicoSalvo = servicoRepository.save(servico);
 
-        return ServicoMapper.toDTO(servicoSalvo);
+        return servicoMapper.toDTO(servicoSalvo);
     }
 
+    @Transactional(readOnly = true)
     public List<ServicoDTO> listarTodos() {
         return servicoRepository.findAll().stream()
-                .map(ServicoMapper::toDTO)
+                .map(servicoMapper::toDTO)
                 .collect(Collectors.toList());
     }
 
+    @Transactional(readOnly = true)
     public ServicoDTO buscarPorId(Long id) {
         Optional<Servico> servicoOpt = servicoRepository.findById(id);
 
         if (servicoOpt.isPresent()) {
-            return ServicoMapper.toDTO(servicoOpt.get());
+            return servicoMapper.toDTO(servicoOpt.get());
         }
 
-        throw new IllegalArgumentException("Serviço não encontrado com o ID: " + id);
+        throw new RecursoNaoEncontradoException("Serviço não encontrado com o ID: " + id);
     }
 
+    @Transactional
     public ServicoDTO atualizar(Long id, ServicoDTO dto) {
         if (!servicoRepository.existsById(id)) {
-            throw new IllegalArgumentException("Serviço não encontrado para atualização.");
+            throw new RecursoNaoEncontradoException("Serviço não encontrado para atualização.");
         }
 
-        Servico servico = ServicoMapper.toEntity(dto);
+        Servico servico = servicoMapper.toEntity(dto);
         servico.setId(id); // Garante que o ID da requisição será respeitado
 
-        Servico servicoAtualizado = servicoRepository.update(servico);
-        return ServicoMapper.toDTO(servicoAtualizado);
+        Servico servicoAtualizado = servicoRepository.save(servico);
+        return servicoMapper.toDTO(servicoAtualizado);
     }
 
-    public boolean deletar(Long id) {
-        if (servicoRepository.existsById(id)) {
-            servicoRepository.deleteById(id);
-            return true;
+    @Transactional
+    public void deletar(Long id) {
+        if (!servicoRepository.existsById(id)) {
+            throw new RecursoNaoEncontradoException("Serviço não encontrado para exclusão.");
         }
-        return false;
+        servicoRepository.deleteById(id);
     }
 }
