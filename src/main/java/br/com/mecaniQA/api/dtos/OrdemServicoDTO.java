@@ -38,7 +38,7 @@ public class OrdemServicoDTO {
     public void setStatus(StatusOS status) { this.status = status; }
 
     public List<Long> getServicos() { return servicosIds;}
-    public void setServicos(List<Long> servicos) { this.servicosIds = servicosIds; }
+    public void setServicos(List<Long> servicos) { this.servicosIds = servicos; }
 
     public List<Long> getPecas() { return pecasIds; }
     public void setPecas(List<Long> pecasIds) { this.pecasIds = pecasIds; }

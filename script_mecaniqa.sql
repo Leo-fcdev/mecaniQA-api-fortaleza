@@ -58,7 +58,7 @@ CREATE TABLE IF NOT EXISTS ordem_servico_pecas(
     peca_id BIGINT NOT NULL,
     PRIMARY KEY (ordem_servico_id, peca_id),
     CONSTRAINT fk_os_pecas FOREIGN KEY (ordem_servico_id) REFERENCES ordem_servico(id) ON DELETE CASCADE,
-    CONSTRAINT fk_peca_os FOREIGN KEY (peca_id) REFERENCES peca(id) ON DELETE RESTRICT
+    CONSTRAINT fk_peca_os FOREIGN KEY (peca_id) REFERENCES pecas(id) ON DELETE RESTRICT
     );
 
 --Mapeamento do List<Servico> em OrdemServico
@@ -77,5 +77,5 @@ CREATE TABLE IF NOT EXISTS itens_pedido_peca (
     peca_id BIGINT NOT NULL,
     quantidade INT NOT NULL,
     CONSTRAINT fk_pedido FOREIGN KEY (pedido_pecas_id) REFERENCES pedido_pecas(id) ON DELETE CASCADE,
-    CONSTRAINT fk_peca FOREIGN KEY (peca_id) REFERENCES peca(id) ON DELETE RESTRICT
+    CONSTRAINT fk_peca FOREIGN KEY (peca_id) REFERENCES pecas(id) ON DELETE RESTRICT
     );

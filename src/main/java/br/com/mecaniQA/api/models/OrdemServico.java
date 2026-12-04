@@ -1,20 +1,64 @@
 package br.com.mecaniQA.api.models;
 
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.PrePersist;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "ordem_servico")
 public class OrdemServico {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "cliente_id", nullable = false)
     private Long idCliente;
+    @Column(name = "data_abertura", nullable = false)
     private LocalDateTime dataAbertura;
+    @Column(name = "data_fechamento")
     private LocalDateTime dataFechamento;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 50)
     private StatusOS status;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "ordem_servico_servicos",
+            joinColumns = @JoinColumn(name = "ordem_servico_id"),
+            inverseJoinColumns = @JoinColumn(name = "servico_id"))
     private List<Servico> servicos;
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "ordem_servico_pecas",
+            joinColumns = @JoinColumn(name = "ordem_servico_id"),
+            inverseJoinColumns = @JoinColumn(name = "peca_id"))
     private List<Peca> pecas;
+    @Column(name = "valor_total", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double valorTotal;
+    @Column(name = "desconto", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double desconto;
+
+    public OrdemServico() {
+        this.servicos = new ArrayList<>();
+        this.pecas = new ArrayList<>();
+    }
+
+    @PrePersist
+    protected void definirDataAbertura() {
+        if (dataAbertura == null) {
+            dataAbertura = LocalDateTime.now();
+        }
+    }
 
     private OrdemServico(OrdemServicoBuilder builder) {
         this.id = builder.id;

@@ -1,22 +1,54 @@
 package br.com.mecaniQA.api.models;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
+import jakarta.persistence.PrePersist;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+@Entity
+@Table(name = "pedido_pecas")
 public class PedidoPecas {
 
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(name = "fornecedor", nullable = false, length = 100)
+    private String fornecedor;
+    @Column(name = "data_pedido", nullable = false)
     private LocalDateTime dataPedido;
+    @Column(name = "data_previsao")
     private LocalDateTime dataPrevisao;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status", nullable = false, length = 50)
     private StatusPedidoPeca status;
+    @Column(name = "valor_total", nullable = false, columnDefinition = "DECIMAL(10,2)")
     private double valorTotal;
+    @Column(name = "forma_pagamento", length = 20)
     private String formaPagamento;
+    @Column(name = "observacoes", columnDefinition = "TEXT")
     private String observacoes;
+    @OneToMany(mappedBy = "pedidoPecas", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPedidoPeca> itens;
 
     public PedidoPecas() {
         this.itens = new ArrayList<>();
+    }
+
+    @PrePersist
+    protected void definirDataPedido() {
+        if (dataPedido == null) {
+            dataPedido = LocalDateTime.now();
+        }
     }
 
     public PedidoPecas(Long id, LocalDateTime dataPedido, LocalDateTime dataPrevisao, StatusPedidoPeca status,
@@ -38,6 +70,9 @@ public class PedidoPecas {
     public void setId(Long id) {
         this.id = id;
     }
+
+    public String getFornecedor() { return fornecedor; }
+    public void setFornecedor(String fornecedor) { this.fornecedor = fornecedor; }
 
     public LocalDateTime getDataPedido() {
         return dataPedido;
